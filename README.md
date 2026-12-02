@@ -2,7 +2,7 @@
 
 * The Celestia Mocha testnet has been actively running for a long time, and since development is ongoing, it will keep running for the foreseeable future. The network is currently running as mocha-5 (validators from mocha-4 were not migrated and need to be created again on mocha-5).
 
-* Follow this guide step by step to run a Validator, Fibre, Bridge and Light Node on the testnet and contribute to the network. The guide is based on the current releases (celestia-app v11.0.0-mocha, celestia-node v0.36.0-mocha).
+* Follow this guide step by step to run a Validator, Fibre, Bridge and Light Node on the testnet and contribute to the network. The guide is based on the current releases (celestia-app v11.0.1-mocha, celestia-node v0.36.0-mocha).
 
 * The Full Storage Node type has been removed from celestia-node. If you want to keep all data, run a Bridge Node with --archival.
 
@@ -44,7 +44,7 @@ cd $HOME
 rm -rf celestia-app
 git clone https://github.com/celestiaorg/celestia-app.git
 cd celestia-app/
-APP_VERSION=v11.0.0-mocha
+APP_VERSION=v11.0.1-mocha
 git checkout tags/$APP_VERSION -b $APP_VERSION
 make install
 celestia-appd version
@@ -162,8 +162,8 @@ NOTE: You can follow everything on the network and your tx results on [Explorer]
 - Fibre is downloaded from the same release as celestia-app.
 ```
 cd $HOME
-wget https://github.com/celestiaorg/celestia-app/releases/download/v11.0.0-mocha/fibre_Linux_x86_64.tar.gz
-wget https://github.com/celestiaorg/celestia-app/releases/download/v11.0.0-mocha/checksums.txt
+wget https://github.com/celestiaorg/celestia-app/releases/download/v11.0.1-mocha/fibre_Linux_x86_64.tar.gz
+wget https://github.com/celestiaorg/celestia-app/releases/download/v11.0.1-mocha/checksums.txt
 sha256sum --ignore-missing --check checksums.txt
 tar -xzf fibre_Linux_x86_64.tar.gz
 sudo mv fibre /usr/local/bin/
@@ -181,7 +181,7 @@ curl -s http://127.0.0.1:26657/abci_info | jq .result.response.app_version
 - Choose a FIBRE_HOME folder on a different disk than celestia-app. /data/fibre is used below as an example.
 ```
 sudo mkdir -p /data/fibre
-sudo tee /etc/systemd/system/fibre.service > /dev/null <<EOF
+sudo tee /etc/systemd/system/fibre-mocha5.service > /dev/null <<EOF
 [Unit]
 Description=Celestia Fibre server
 After=network-online.target celestia-appd.service
@@ -200,8 +200,8 @@ EOF
 ### Starting Fibre
 ```
 sudo systemctl daemon-reload
-sudo systemctl enable fibre
-sudo systemctl restart fibre && sudo journalctl -u fibre -f
+sudo systemctl enable fibre-mocha5
+sudo systemctl restart fibre-mocha5 && sudo journalctl -u fibre-mocha5 -f
 ```
 
 ### Opening the Fibre Port
@@ -232,20 +232,20 @@ celestia-appd query valaddr provider $(celestia-appd comet show-address)
 ```
 celestia-appd config sync --fibre-home /data/fibre --dry-run
 celestia-appd config sync --fibre-home /data/fibre
-sudo systemctl restart fibre
+sudo systemctl restart fibre-mocha5
 ```
 
 
 ## Upgrading (Validator and Fibre)
 
-- This section upgrades a validator and Fibre server installed with this guide to a new release. Latest upgrade: **v11.0.0-mocha**. For future upgrades, you only need to change the APP_VERSION line.
-- **v11.0.0-mocha is a coordinated (required) upgrade.** All validators must install it. The new binary keeps running the current version until the network switches to v11, which happens 2 days after 5/6+ of the voting power has signaled. So install it now instead of waiting.
+- This section upgrades a validator and Fibre server installed with this guide to a new release. Latest upgrade: **v11.0.1-mocha**. For future upgrades, you only need to change the APP_VERSION line.
+- **v11.0.1-mocha** contains a few fixes and improvements for v11. Upgrade both celestia-app and Fibre.
 - v11 restricts the accounts whose keys were exposed in the Keplr/Web3Auth social-login incident: they can only move funds to one whitehat recovery address. On Mocha the list holds three test accounts.
 - We build and download the new release first and restart the services after, so your node is down for only a few seconds.
 
 ### Upgrading celestia-app
 ```
-APP_VERSION=v11.0.0-mocha
+APP_VERSION=v11.0.1-mocha
 cd $HOME/celestia-app
 git fetch --tags
 git checkout -f tags/$APP_VERSION
@@ -261,7 +261,7 @@ sudo systemctl restart celestia-appd && sudo journalctl -u celestia-appd -f
 ### Upgrading Fibre
 - Fibre is downloaded from the same release as celestia-app. If you keep Fibre data somewhere other than /data/fibre, replace /data/fibre in the commands with your own folder.
 ```
-APP_VERSION=v11.0.0-mocha
+APP_VERSION=v11.0.1-mocha
 cd $HOME
 wget https://github.com/celestiaorg/celestia-app/releases/download/$APP_VERSION/fibre_Linux_x86_64.tar.gz
 wget https://github.com/celestiaorg/celestia-app/releases/download/$APP_VERSION/checksums.txt
@@ -272,12 +272,12 @@ rm fibre_Linux_x86_64.tar.gz checksums.txt
 
 - If the checksum check says OK, stop Fibre, replace the binary and sync the settings.
 ```
-sudo systemctl stop fibre
+sudo systemctl stop fibre-mocha5
 sudo mv fibre /usr/local/bin/
 fibre version
 celestia-appd config sync --fibre-home /data/fibre --dry-run
 celestia-appd config sync --fibre-home /data/fibre
-sudo systemctl start fibre && sudo journalctl -u fibre -f
+sudo systemctl start fibre-mocha5 && sudo journalctl -u fibre-mocha5 -f
 ```
 
 ### Checking the Upgrade
