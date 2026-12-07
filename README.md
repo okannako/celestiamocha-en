@@ -2,7 +2,7 @@
 
 * The Celestia Mocha testnet has been actively running for a long time, and since development is ongoing, it will keep running for the foreseeable future. The network is currently running as mocha-5 (validators from mocha-4 were not migrated and need to be created again on mocha-5).
 
-* Follow this guide step by step to run a Validator, Fibre, Bridge and Light Node on the testnet and contribute to the network. The guide is based on the current releases (celestia-app v11.0.1-mocha, celestia-node v0.36.0-mocha).
+* Follow this guide step by step to run a Validator, Fibre, Bridge and Light Node on the testnet and contribute to the network. The guide is based on the current releases (celestia-app v11.0.1-mocha, celestia-node v0.36.1-mocha).
 
 * The Full Storage Node type has been removed from celestia-node. If you want to keep all data, run a Bridge Node with --archival.
 
@@ -323,13 +323,13 @@ cd $HOME
 rm -rf celestia-node
 git clone https://github.com/celestiaorg/celestia-node.git
 cd celestia-node/
-git checkout tags/v0.36.0-mocha
+git checkout tags/v0.36.1-mocha
 make build
 make install
 make cel-key
 ```
 
-- Version check ```celestia version``` >>> v0.36.0-mocha
+- Version check ```celestia version``` >>> v0.36.1-mocha
 
 ### Init
 - If you run your own consensus node, use its IP instead of rpc-mocha.pops.one (gRPC must be enabled on that node).
@@ -444,7 +444,7 @@ cd $HOME
 rm -rf celestia-node
 git clone https://github.com/celestiaorg/celestia-node.git
 cd celestia-node/
-git checkout tags/v0.36.0-mocha
+git checkout tags/v0.36.1-mocha
 make build
 make install
 make cel-key
@@ -509,8 +509,8 @@ rm -rf $HOME/.celestia-light-mocha-5
 
 ## Upgrading Bridge and Light Nodes
 
-- This section upgrades a Bridge or Light Node installed with this guide to a new release. Latest upgrade: **v0.36.0-mocha**. For future upgrades, you only need to change the NODE_VERSION line.
-- **v0.36.0-mocha is a required upgrade.** It adds support for celestia-app v11. Bridge and Light Nodes on older versions will stop working once v11 is activated, so upgrade before then.
+- This section upgrades a Bridge or Light Node installed with this guide to a new release. Latest upgrade: **v0.36.1-mocha**. For future upgrades, you only need to change the NODE_VERSION line.
+- **v0.36.1-mocha** contains security and reliability fixes. Upgrade your Bridge and Light Nodes as soon as possible.
 
 ### Upgrading Go
 - Building celestia-node requires Go 1.26.10 or later. If `go version` already shows 1.26.10 or later, skip this step.
@@ -527,7 +527,7 @@ go version
 
 ### Upgrading celestia-node
 ```
-NODE_VERSION=v0.36.0-mocha
+NODE_VERSION=v0.36.1-mocha
 cd $HOME/celestia-node
 git fetch --tags
 git checkout -f tags/$NODE_VERSION
